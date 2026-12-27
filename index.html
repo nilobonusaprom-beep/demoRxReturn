@@ -484,7 +484,7 @@ const STEPS={
 const SHEET=[['Sheet','เปิด Google Sheet → sheet ชื่อตัวเอง → กด <b>คัดลอกคนไข้</b> → วางที่ช่อง <b>วันที่</b>'],
  ['Sheet','เลือก <b>สิทธิการรักษา</b> และ <b>ห้องตรวจ</b> (ไม่มีให้เลือก ให้เพิ่มข้อมูลก่อน)'],
  ['Sheet','กด <b>คัดลอกรายการยา</b> → วางที่ช่อง <b>รายการยา</b> · เริ่มเดือนใหม่ให้ใส่ชื่อเดือนไว้หน้ารายการยา']];
-const SHEETS={1:'https://docs.google.com/spreadsheets/d/1AEjKPObIB90Hl08J3D-EjHvBxAvwsy2XHyHL1vg0cfw/edit?gid=1703508030#gid=1703508030',2:'',3:'https://docs.google.com/spreadsheets/d/1mU-cAZAyyMj4CveAslgNS4ZAc3ACCECWLwCVXuemaNQ/edit?gid=2042135873#gid=2042135873'};
+const SHEETS={1:'https://docs.google.com/spreadsheets/d/1AEjKPObIB90Hl08J3D-EjHvBxAvwsy2XHyHL1vg0cfw/edit?gid=1703508030#gid=1703508030',2:'https://docs.google.com/spreadsheets/d/1to2YQ0_eBtQHEhsjy2ecGiWHy3Mie-iALGN-MI-4uMc/edit?gid=1218988898#gid=1218988898',3:'https://docs.google.com/spreadsheets/d/1mU-cAZAyyMj4CveAslgNS4ZAc3ACCECWLwCVXuemaNQ/edit?gid=2042135873#gid=2042135873'};
 function setSheet(m){const a=$('sheetLink'),u=SHEETS[m];
  if(u){a.href=u;a.classList.remove('off');a.textContent='เปิด Sheet งาน '+m+' ↗';a.removeAttribute('aria-disabled')}
  else{a.removeAttribute('href');a.classList.add('off');a.textContent='ยังไม่มีลิงก์ Sheet';a.setAttribute('aria-disabled','true')}}
