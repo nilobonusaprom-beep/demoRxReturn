@@ -26,6 +26,7 @@ header p{margin:2px 0 0;opacity:.85;font-size:13px}
 .mode small{font-size:11.5px;opacity:.8;font-weight:500}
 .mode b{font-size:14px;font-weight:600}
 .mode:hover{background:rgba(255,255,255,.16)}
+.mode.help{text-decoration:none;border-color:#ffd36e;color:#ffd36e;background:rgba(255,211,110,.10)}.mode.help:hover{background:rgba(255,211,110,.22)}
 .mode[aria-pressed=true]{background:#fff;color:#1e3a8a;border-color:#fff}
 .mode.m2[aria-pressed=true]{color:#b91c1c}.mode.m3[aria-pressed=true]{color:#5b21b6}
 main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:14px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
@@ -168,6 +169,7 @@ body[data-mode="2"] .m1,body[data-mode="3"] .m1{display:none}
 <circle cx="24" cy="38" r="2.4" fill="#f7a8a8" opacity=".8"/><circle cx="42" cy="32" r="2.4" fill="#f7a8a8" opacity=".8"/>
 <path d="M52 10l1.5 3.5L57 15l-3.5 1.5L52 20l-1.5-3.5L47 15l3.5-1.5z" fill="#ffd36e"/></svg><div><h1>สรุปรายการยาคืน</h1><p>งานบริการเภสัชกรรมผู้ป่วยนอก กลุ่มงานเภสัชกรรม โรงพยาบาลสกลนคร</p></div></div>
 <nav class="modes" role="group" aria-label="เลือกงาน">
+  <a class="mode help" href="https://claude.ai/artifact/9AtVert3sXEzqi1UxgXZYi" target="_blank" rel="noopener" title="เปิดบทเรียนวิธีใช้งานในแท็บใหม่"><small>ไม่แน่ใจ? ดูวิธีใช้</small><b>📘 บทเรียนทีละขั้น ↗</b></a>
   <button class="mode m1b" data-m="1" aria-pressed="true"><small>งาน 1 · จนท</small><b>ไม่รอรับยา (ใช้ต่อได้ทั้งหมด)</b></button>
   <button class="mode m2" data-m="2" aria-pressed="false"><small>งาน 2 · จนท</small><b>นำยามาคืน · ใช้ต่อไม่ได้</b></button>
   <button class="mode m3" data-m="3" aria-pressed="false"><small>งาน 3 · จพง</small><b>นำยามาคืน · ใช้ต่อได้</b></button>
@@ -512,12 +514,12 @@ function setSheet(m){const a=$('sheetLink'),u=SHEETS[m];
  else{a.removeAttribute('href');a.classList.add('off');a.textContent='ยังไม่มีลิงก์ Sheet';a.setAttribute('aria-disabled','true')}}
 function setMode(m){
  mode=m;setSheet(m);document.body.dataset.mode=m;save();
- document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));
+ document.querySelectorAll('.mode[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===m));
  $('listTitle').textContent=m===1?'รายการยาที่ไม่มารับ':'รายการยาที่นำมาคืน';
  $('stepList').innerHTML=STEPS[m].concat(SHEET).map(([w,h])=>`<li><span class="tag${w==='Sheet'?' sh':''}">${w}</span>${h}</li>`).join('');
  update();
 }
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
+document.querySelectorAll('.mode[data-m]').forEach(b=>b.onclick=()=>setMode(+b.dataset.m));
 const seg=(a,b,get,set,va,vb)=>{const up=v=>{set(v);save();$(a).setAttribute('aria-pressed',v===va);$(b).setAttribute('aria-pressed',v===vb);update()};$(a).onclick=()=>up(va);$(b).onclick=()=>up(vb);up(get())};
 
 /* clear */
