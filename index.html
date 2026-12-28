@@ -290,7 +290,10 @@ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(b.
 const same=(a,b)=>a===b||(a.length>=6&&b.length>=6&&a[0]===b[0]&&lev(a,b)<=1);
 const NS=NLEM.s.map(k=>k.split(' ')),NC=NLEM.c.map(k=>k.split('|').map(x=>x.split(' ')));
 const w2ok=(H,W)=>W.length<2||H.length<2||H[1]===W[1]||W[1].endsWith(H[1])||H[1].endsWith(W[1])||W[1].startsWith(H[1])||H[1].startsWith(W[1]);
+/* ห้องยากำหนดเอง: ชื่อที่ตรงรายการนี้เป็น ED เสมอ */
+const ED_FORCE=[/\bVIT(?:AMIN)?\s*\.?\s*B\s*[-.]?\s*(?:CO\b|COMP|COMPLEX)/i];
 const catFor=name=>{
+ if(ED_FORCE.some(r=>r.test(String(name))))return 'ED';
  const g=[];for(const t of String(name).replace(/\(.*?\)/g,' ').trim().split(/\s+/)){if(/^[\d.]/.test(t))break;g.push(t)}
  const H=g.join(' ').split(/\s*\+\s*|\s*\/\s*(?=[A-Za-z])/).map(nWords).filter(x=>x.length);
  if(!H.length)return 'ED';
