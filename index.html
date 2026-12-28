@@ -302,15 +302,34 @@ const mkRow=(name,qty,price,lu)=>{const c=catFor(name);return {name,qty,price,un
 
 /* paste parsing */
 function parse(text){
- const items=[],bad=[];
+ const items=[],bad=[];let pend='';
+ const nn=x=>{x=String(x).trim().replace(/\s+/g,'');if(!/\d/.test(x)||/[A-NP-Za-np-z]/.test(x.replace(/[lI|]/g,'')))return null;x=x.replace(/[Oo]/g,'0').replace(/[lI|]/g,'1');
+  if(/^\d+,\d{1,2}$/.test(x))x=x.replace(',','.');x=x.replace(/,/g,'');return /^\d*\.?\d+$/.test(x)?parseFloat(x):null};
+ const HEAD=/ชื่อ|รายการ|จำนวน|ราคา|ลำดับ|^\s*(name|qty|price)\b/i;
  text.split(/\r?\n/).forEach(line=>{
   if(!line.trim())return;
-  let c=line.includes('\t')?line.split('\t').map(x=>x.trim()).filter((x,i,a)=>x!==''||i<a.length-1):null;
-  if(!c||c.length<3){const m=line.trim().match(/^(.*?)\s+([\d,]*\.?\d+)\s+([\d,]*\.?\d+)(?:\s+[\d,]*\.?\d+)?$/);c=m?[m[1],m[2],m[3]]:null}
-  if(c&&c.length>=3&&c[0]&&isNum(c[1])&&isNum(c[2]))items.push({name:c[0],qty:num(c[1]),price:num(c[2])});
-  else if(c&&c.length>=3&&!isNum(c[1]))return;
-  else bad.push(line.trim());
+  let cells=line.includes('\t')?line.split('\t'):[line];
+  cells=cells.map(x=>x.trim()).filter(x=>x!=='');
+  // split cells like "60 16.50" or a name cell that ends with numbers when there are no tabs
+  let tok=[];cells.forEach(c=>{if(/^[\d.,\sOo]+$/.test(c)&&/\s/.test(c.trim()))tok.push(...c.trim().split(/\s+/));else tok.push(c)});
+  if(tok.length===1){const m=tok[0].match(/^(.*?)\s+([\d.,Oo]+)\s+([\d.,Oo]+)(?:\s+([\d.,Oo]+))?$/);if(m)tok=[m[1],m[2],m[3]].concat(m[4]?[m[4]]:[])}
+  // trailing numeric group
+  let k=tok.length;while(k>0&&nn(tok[k-1])!==null)k--;
+  let g=tok.slice(k).map(nn),nameParts=tok.slice(0,k);
+  if(g.length>3){nameParts=nameParts.concat(tok.slice(k,tok.length-3));g=g.slice(-3)}
+  let qty,price;
+  if(g.length===3){const tot=Math.abs(g[0]*g[1]-g[2])<0.011*Math.max(1,g[2]);if(tot){qty=g[0];price=g[1]}else{nameParts.push(tok[k]);qty=g[1];price=g[2]}}
+  else if(g.length===2){qty=g[0];price=g[1]}
+  let name=nameParts.join(' ').replace(/\s+/g,' ').trim();
+  if(qty===undefined){
+   if(HEAD.test(line))return;
+   if(/[A-Za-zก-๙]/.test(line)){pend=(pend?pend+' ':'')+line.trim();return}
+   bad.push(line.trim());return}
+  if(!/[A-Za-zก-๙]/.test(name)){if(pend){name=pend;pend=''}else{bad.push(line.trim());return}}
+  else if(pend){name=pend+' '+name;pend=''}
+  items.push({name,qty,price});
  });
+ if(pend)bad.push(pend);
  return {items,bad};
 }
 function htmlToTsv(html){
